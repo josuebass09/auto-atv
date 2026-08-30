@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { emitir } from './commands/emitir.js';
-import { fetchTipoCambio } from './services/tipo-cambio.js';
+import { consultaTipoCambio } from './services/tipo-cambio.js';
 import { updateRailwayVar } from './services/railway.js';
 
 const ROOT    = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,8 +59,8 @@ async function main(): Promise<void> {
   }
 
   // 1. Tipo de cambio (falla y sale con exit 1 si hay error)
-  const tipoCambio = await fetchTipoCambio();
-  console.log(`[CRON] Tipo de cambio venta: ${tipoCambio}`);
+  const tipoCambio = await consultaTipoCambio();
+  console.log(`[CRON] Tipo de cambio venta (BCCR): ${tipoCambio}`);
 
   // 2. Preparar cert y config (Railway: desde env vars; local: desde archivos)
   decodeCert();

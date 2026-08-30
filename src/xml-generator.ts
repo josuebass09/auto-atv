@@ -19,7 +19,7 @@ function generarNumeroConsecutivo(config: FacturaConfig, seq: number): string {
  * Formato: [país 3][ddMMyy 6][cedula 12][consecutivo 20][situacion 1][seguridad 8]
  */
 // Costa Rica es UTC-6 sin horario de verano
-function nowCostaRica(): Date {
+export function nowCostaRica(): Date {
   return new Date(Date.now() - 6 * 60 * 60 * 1000);
 }
 
