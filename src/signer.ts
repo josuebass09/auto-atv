@@ -116,7 +116,7 @@ export async function firmarXML(xmlString: string, p12Path: string, password: st
   const certDerBase64 = Buffer.from(certDer, 'binary').toString('base64');
 
   const signature = await signedXml.Sign(
-    { name: 'RSASSA-PKCS1-v1_5', hash: { name: 'SHA-256' } } as Algorithm,
+    { name: 'RSASSA-PKCS1-v1_5', hash: { name: 'SHA-256' } } as Parameters<InstanceType<typeof SignedXml>['Sign']>[0],
     privateKey,
     xmlDoc,
     {
@@ -141,7 +141,9 @@ export async function firmarXML(xmlString: string, p12Path: string, password: st
   );
 
   // Agregar firma al documento XML
-  xmlDoc.documentElement.appendChild(signature.GetXml()!);
+  const root = xmlDoc.documentElement;
+  if (!root) throw new Error('El XML de la factura no tiene elemento raíz');
+  root.appendChild(signature.GetXml()!);
 
   const serializer = new XMLSerializer();
   const xmlFirmado = serializer.serializeToString(xmlDoc);

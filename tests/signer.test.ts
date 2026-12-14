@@ -33,8 +33,8 @@ async function verify(xml: string): Promise<boolean> {
   const { SignedXml } = await import('xadesjs');
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const signatureNode = doc.getElementsByTagNameNS(DSIG, 'Signature')[0];
-  const signed = new SignedXml(doc as unknown as Document);
-  signed.LoadXml(signatureNode as unknown as Element);
+  const signed = new SignedXml(doc as unknown as ConstructorParameters<typeof SignedXml>[0]);
+  signed.LoadXml(signatureNode as unknown as Parameters<typeof signed.LoadXml>[0]);
   return signed.Verify();
 }
 
@@ -56,7 +56,7 @@ describe('Firma XAdES-EPES', () => {
     const doc = new DOMParser().parseFromString(xmlFirmado, 'application/xml');
     const signatures = doc.getElementsByTagNameNS(DSIG, 'Signature');
     expect(signatures.length).toBe(1);
-    expect((signatures[0].parentNode as unknown as Element).tagName).toBe('FacturaElectronica');
+    expect((signatures[0].parentNode as unknown as { tagName: string }).tagName).toBe('FacturaElectronica');
   });
 
   it('incluye la política de firma de Hacienda y el certificado firmante (XAdES-EPES)', () => {
