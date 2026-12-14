@@ -1,6 +1,7 @@
 {
   "name": "factura-cli",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "CLI para emitir facturas electrónicas CR v4.4 directo al API de Hacienda",
   "type": "module",
   "scripts": {
