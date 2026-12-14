@@ -7,6 +7,15 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # The XAdES-EPES signature that Hacienda validates is built with these. Upgrade them on purpose
+      # and check a signed invoice in sandbox; patch releases (security fixes) still come through.
+      - dependency-name: "@xmldom/xmldom"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "xmldsigjs"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "xadesjs"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
