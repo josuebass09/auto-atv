@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { emitir } from './commands/emitir.js';
 import { consultaTipoCambio } from './services/tipo-cambio.js';
 import { updateRailwayVar } from './services/railway.js';
+import { siguienteConsecutivo } from './consecutivo.js';
 
 const ROOT    = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP_DIR = '/tmp/factura-cron';
@@ -84,12 +85,17 @@ async function main(): Promise<void> {
 
   // 4. Emitir factura
   console.log(`[CRON] Emitiendo factura #${consecutivo} | TC: ${tipoCambio} | env: ${env}`);
-  await emitir(args, env, ROOT);
+  const resultado = await emitir(args, env, ROOT);
 
-  // 5. Actualizar CONSECUTIVO en Railway para el proximo cron
-  const siguiente = consecutivo + 1;
-  await updateRailwayVar('CONSECUTIVO', String(siguiente));
-  console.log(`[CRON] CONSECUTIVO actualizado a ${siguiente}`);
+  // 5. Actualizar CONSECUTIVO en Railway para el proximo cron. Se avanza aunque Hacienda la rechace:
+  //    el numero ya quedo usado y repetirlo solo produce otro rechazo por consecutivo duplicado.
+  const siguiente = siguienteConsecutivo(consecutivo, resultado);
+  if (siguiente !== consecutivo) await updateRailwayVar('CONSECUTIVO', String(siguiente));
+
+  if (!resultado.aceptada) {
+    console.error(`[CRON] La factura #${consecutivo} no fue aceptada por Hacienda (clave ${resultado.clave})`);
+    process.exit(1);
+  }
 }
 
 main().catch((err) => {

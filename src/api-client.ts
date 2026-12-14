@@ -122,11 +122,13 @@ export async function enviarYEsperar(
   config: ApiConfig,
   payload: RecepcionPayload,
   onStatus: (status: string) => void,
+  onRecibida: () => void = () => {},
 ): Promise<StatusResponse> {
   const token = await obtenerToken(config);
   onStatus('Token obtenido. Enviando factura...');
 
   await enviarFactura(token, config.env, payload);
+  onRecibida();
   onStatus('Factura recibida por Hacienda (HTTP 201). Esperando validación...');
 
   const MAX_INTENTOS = 24; // 24 × 5s = 2 min

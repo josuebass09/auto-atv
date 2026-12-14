@@ -21,9 +21,10 @@ flowchart LR
     C --> D[Sign XAdES-EPES<br/>.p12, RSA-SHA256]
     D --> E[Hacienda IdP<br/>OAuth token]
     E --> F[POST /recepcion]
-    F --> G{Poll status<br/>every 5 s, up to 2 min}
-    G -->|aceptado| H[Store CONSECUTIVO + 1<br/>Railway GraphQL API]
-    G -->|rechazado / error| I[Exit 1]
+    F --> G[Poll status<br/>every 5 s, up to 2 min]
+    G --> H[Store CONSECUTIVO + 1<br/>Railway GraphQL API]
+    H --> I{Accepted?}
+    I -->|no| J[Exit 1]
 ```
 
 1. **Exchange rate.** Fetches the BCCR sell rate for the day. There is none on weekends and holidays, so the job stops
@@ -34,6 +35,9 @@ flowchart LR
 4. **Submission.** Gets an OAuth token from Hacienda's identity provider, posts the signed document and polls
    `/recepcion/{clave}` until it is `aceptado`, `rechazado` or `error`.
 5. **Records.** Saves the XML, the signed XML and Hacienda's response under `output/<env>/<date>_<n>/`.
+6. **Numbering.** Hacienda keeps a consecutive number as soon as it receives the document, even if it then rejects
+   it. So the job stores the next number whenever Hacienda received the invoice, and only then fails the run if the
+   invoice was not accepted. If the invoice never reached Hacienda, the number is kept for the next run.
 
 ## Safety rails
 
@@ -105,12 +109,12 @@ on the Railway service.
 npm ci
 npx tsc --noEmit   # typecheck
 npm run build      # compile to dist/
-npm test           # 32 tests
+npm test           # 35 tests
 ```
 
 The tests check the generated XML against the v4.4 structure (element names and parents, decimal places, namespace
 and schema location), the production guard, the sandbox overrides and how credentials are picked for each
-environment. CI runs the same steps on every push and pull request.
+environment, plus the numbering rule above. CI runs the same steps on every push and pull request.
 
 ```text
 src/

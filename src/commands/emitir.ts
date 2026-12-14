@@ -7,8 +7,16 @@ import { loadConfig, applyEnvOverrides, guardProduccion } from '../config.js';
 import { generarXML } from '../xml-generator.js';
 import { firmarXML } from '../signer.js';
 import { enviarYEsperar } from '../api-client.js';
+import type { StatusResponse } from '../api-client.js';
 
 type Env = 'production' | 'sandbox';
+
+export interface ResultadoEmision {
+  clave: string;
+  /** Hacienda recibio el comprobante (HTTP 201): su consecutivo ya quedo usado, sea cual sea el veredicto. */
+  recibida: boolean;
+  aceptada: boolean;
+}
 
 const envLabel = (env: Env) =>
   env === 'production' ? '\x1b[31mPRODUCCION\x1b[0m' : '\x1b[33msandbox\x1b[0m';
@@ -29,7 +37,7 @@ export async function emitir(
   args: Record<string, string>,
   env: Env,
   root: string,
-): Promise<void> {
+): Promise<ResultadoEmision> {
   const tipoCambio  = parseFloat(args['tipo-cambio'] ?? args['tc'] ?? '');
   const consecutivo = parseInt(args['consecutivo']   ?? args['seq'] ?? '', 10);
   const dryRun      = args['dry-run'] === 'true';
@@ -79,7 +87,7 @@ export async function emitir(
   if (dryRun) {
     console.log(`\nDRY-RUN completo.`);
     console.log(`    Archivos: \x1b[32m${outDir}\x1b[0m\n`);
-    return;
+    return { clave, recibida: false, aceptada: false };
   }
 
   // 4. Enviar a Hacienda
@@ -93,23 +101,32 @@ export async function emitir(
   }
 
   const spin4 = ora('Obteniendo token OAuth...').start();
-  const estado = await enviarYEsperar(
-    { env, username, password },
-    {
-      clave,
-      fecha: fechaEmision,
-      emisor: {
-        tipoIdentificacion: config.emisor.identificacion.tipo,
-        numeroIdentificacion: config.emisor.identificacion.numero,
+  let recibida = false;
+  let estado: StatusResponse;
+  try {
+    estado = await enviarYEsperar(
+      { env, username, password },
+      {
+        clave,
+        fecha: fechaEmision,
+        emisor: {
+          tipoIdentificacion: config.emisor.identificacion.tipo,
+          numeroIdentificacion: config.emisor.identificacion.numero,
+        },
+        receptor: {
+          tipoIdentificacion: config.receptor.identificacion.tipo,
+          numeroIdentificacion: config.receptor.identificacion.numero,
+        },
+        comprobanteXml: xmlBase64,
       },
-      receptor: {
-        tipoIdentificacion: config.receptor.identificacion.tipo,
-        numeroIdentificacion: config.receptor.identificacion.numero,
-      },
-      comprobanteXml: xmlBase64,
-    },
-    (msg) => { spin4.text = msg; },
-  );
+      (msg) => { spin4.text = msg; },
+      () => { recibida = true; },
+    );
+  } catch (err) {
+    if (!recibida) throw err; // no llego a Hacienda: el consecutivo sigue libre
+    spin4.fail(`Hacienda recibio la factura, pero no se obtuvo su estado: ${err instanceof Error ? err.message : err}`);
+    return { clave, recibida: true, aceptada: false };
+  }
 
   writeFileSync(join(outDir, 'response_hacienda.json'), JSON.stringify(estado, null, 2), 'utf-8');
 
@@ -140,10 +157,10 @@ export async function emitir(
     }
   }
 
-  if (estado['ind-estado'] === 'aceptado') {
+  const aceptada = estado['ind-estado'] === 'aceptado';
+  if (aceptada) {
     console.log(`\n[OK] Clave: ${clave}`);
     console.log(`    Archivos: \x1b[32moutput/${env}/${fechaEmision.slice(0, 10)}_${consecutivo}/\x1b[0m\n`);
-  } else {
-    process.exit(1);
   }
+  return { clave, recibida: true, aceptada };
 }

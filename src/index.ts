@@ -77,7 +77,8 @@ async function main() {
     process.exit(1);
   }
 
-  await emitir({ ...args, 'tipo-cambio': String(tipoCambio), consecutivo: String(consecutivo) }, env, ROOT);
+  const resultado = await emitir({ ...args, 'tipo-cambio': String(tipoCambio), consecutivo: String(consecutivo) }, env, ROOT);
+  if (resultado.recibida && !resultado.aceptada) process.exit(1);
 }
 
 main().catch((err) => {
