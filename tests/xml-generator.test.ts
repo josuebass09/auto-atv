@@ -3,7 +3,7 @@ import { generarXML } from '../src/xml-generator.js';
 import { getCreds } from '../src/env.js';
 import { loadConfig, applyEnvOverrides, guardProduccion } from '../src/config.js';
 
-const config = loadConfig('config/templates/cress/factura.config.json');
+const config = loadConfig('config/factura.config.example.json');
 const { xmlString } = generarXML(config, { tipoCambio: 465.15, consecutivo: 6 });
 const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
 
@@ -49,25 +49,25 @@ describe('Integridad XML v4.4', () => {
 
   describe('Overrides de ambiente', () => {
     it('producción usa TipoDocumentoEX1 = "04" del config base', () => {
-      const cfg = applyEnvOverrides(loadConfig('config/templates/cress/factura.config.json'),'production');
+      const cfg = applyEnvOverrides(loadConfig('config/factura.config.example.json'),'production');
       const { xmlString: xml } = generarXML(cfg, { tipoCambio: 465.15, consecutivo: 6 });
       const d = new DOMParser().parseFromString(xml, 'application/xml');
       expect((d.getElementsByTagName('TipoDocumentoEX1')[0] as any)?.textContent).toBe('04');
     });
 
     it('guard producción lanza error si TipoDocumentoEX1 no es "04"', () => {
-      const cfg = loadConfig('config/templates/cress/factura.config.json');
+      const cfg = loadConfig('config/factura.config.example.json');
       cfg.lineaDetalle.impuesto!.exoneracion!.tipoDocumentoEX1 = '01';
       expect(() => guardProduccion(cfg)).toThrow(/"04"/);
     });
 
     it('guard producción no lanza error cuando TipoDocumentoEX1 es "04"', () => {
-      const cfg = applyEnvOverrides(loadConfig('config/templates/cress/factura.config.json'),'production');
+      const cfg = applyEnvOverrides(loadConfig('config/factura.config.example.json'),'production');
       expect(() => guardProduccion(cfg)).not.toThrow();
     });
 
     it('sandbox usa TipoDocumentoEX1 = "01" del sandboxOverrides', () => {
-      const cfg = applyEnvOverrides(loadConfig('config/templates/cress/factura.config.json'),'sandbox');
+      const cfg = applyEnvOverrides(loadConfig('config/factura.config.example.json'),'sandbox');
       const { xmlString: xml } = generarXML(cfg, { tipoCambio: 465.15, consecutivo: 6 });
       const d = new DOMParser().parseFromString(xml, 'application/xml');
       expect((d.getElementsByTagName('TipoDocumentoEX1')[0] as any)?.textContent).toBe('01');

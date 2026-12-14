@@ -1,0 +1,65 @@
+{
+  "proveedorSistemas": "3101000000",
+  "emisor": {
+    "nombre": "Servicios de Ejemplo",
+    "identificacion": { "tipo": "01", "numero": "100000000" },
+    "codigoActividadEmisor": "620100",
+    "ubicacion": { "provincia": "1", "canton": "01", "distrito": "01", "barrio": "Centro", "otrasSenas": "Avenida 1, calle 1" },
+    "correoElectronico": "facturacion@example.com"
+  },
+  "receptor": {
+    "nombre": "Cliente de Ejemplo S.A.",
+    "identificacion": { "tipo": "02", "numero": "3101000001" },
+    "ubicacion": { "provincia": "1", "canton": "01", "distrito": "01", "otrasSenas": "Oficinas centrales" },
+    "correoElectronico": "ap@example.com"
+  },
+  "codigoActividadReceptor": "620100",
+  "condicionVenta": "01",
+  "moneda": "USD",
+  "lineaDetalle": {
+    "numeroLinea": 1,
+    "cabys": "8399000000000",
+    "cantidad": 1,
+    "unidadMedida": "Sp",
+    "detalle": "Servicios profesionales de desarrollo de software",
+    "precioUnitario": 1000,
+    "montoTotal": 1000,
+    "subtotal": 1000,
+    "baseImponible": 1000,
+    "impuesto": {
+      "codigo": "01",
+      "codigoTarifaIVA": "08",
+      "tarifa": 13,
+      "monto": 130,
+      "exoneracion": {
+        "tipoDocumentoEX1": "04",
+        "numeroDocumento": "AL-00000000-00",
+        "inciso": "1",
+        "nombreInstitucion": "01",
+        "fechaEmisionEX": "2026-01-01T00:00:00.000",
+        "tarifaExonerada": 13,
+        "montoExoneracion": 130
+      }
+    },
+    "impuestoAsumidoEmisorFabrica": 0,
+    "impuestoNeto": 0,
+    "montoTotalLinea": 1000
+  },
+  "resumenFactura": {
+    "totalServGravados": 0,
+    "totalServExonerado": 1000,
+    "totalGravado": 0,
+    "totalExento": 0,
+    "totalExonerado": 1000,
+    "totalNoSujeto": 0,
+    "totalVenta": 1000,
+    "totalVentaNeta": 1000,
+    "totalDesgloseImpuesto": { "codigo": "01", "codigoTarifaIVA": "08", "totalMontoImpuesto": 0 },
+    "totalImpuesto": 0,
+    "medioPago": { "tipoMedioPago": "04", "totalMedioPago": 1000 },
+    "totalComprobante": 1000
+  },
+  "sandboxOverrides": { "tipoDocumentoEX1": "01" },
+  "cert": { "path": "certs/emisor.p12" },
+  "consecutivo": { "sucursal": "001", "caja": "00001", "tipoDocumento": "01" }
+}
