@@ -20,7 +20,7 @@
     "ora": "^9.4.1",
     "xadesjs": "^2.3.7",
     "xmlbuilder2": "^5.1.1",
-    "xmldsigjs": "^2.5.0"
+    "xmldsigjs": "^3.1.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
