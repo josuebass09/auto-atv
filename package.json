@@ -20,7 +20,7 @@
     "ora": "^9.4.1",
     "xadesjs": "^2.6.8",
     "xml-core": "^1.2.6",
-    "xmlbuilder2": "^5.1.1",
+    "xmlbuilder2": "^5.1.4",
     "xmldsigjs": "^2.8.8"
   },
   "devDependencies": {
@@ -30,7 +30,7 @@
     "jest": "^30.4.2",
     "ts-jest": "^29.4.11",
     "ts-node": "^10.9.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.2"
   }
 }
